@@ -759,6 +759,18 @@ test('b64urlDecodeText rejects invalid alphabets and bad lengths', () => {
   assert.equal(Lab.b64urlDecodeText(42), null);
 });
 
+test('b64urlDecodeText rejects non-canonical nonzero trailing pad bits', () => {
+  const token = Lab.b64urlEncodeText('ab');
+  assert.equal(token.length % 4, 3);
+  assert.equal(Lab.b64urlDecodeText(token), 'ab');
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const last = token[token.length - 1];
+  const val = alphabet.indexOf(last);
+  assert.equal(val & 3, 0, 'test fixture must start canonical');
+  const mutant = token.slice(0, -1) + alphabet[val + 1];
+  assert.equal(Lab.b64urlDecodeText(mutant), null);
+});
+
 test('b64urlDecodeText rejects overlong and truncated UTF-8 sequences', () => {
   // 0xC0 0x80 is an overlong encoding of NUL: must be rejected by strict decode.
   const overlong = Buffer.from([0xc0, 0x80]).toString('base64url');

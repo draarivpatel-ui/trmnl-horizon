@@ -1442,7 +1442,8 @@
   // ============================================================================
 
   function voltageToSocPercent(voltage) {
-    const v = Number(voltage) || 3.8;
+    const n = Number(voltage);
+    const v = Number.isFinite(n) ? n : 3.8;
     if (v >= 4.18) return 100;
     if (v <= 3.20) return 0;
     // Piecewise LiPo discharge curve approximation
@@ -1452,10 +1453,14 @@
   }
 
   function estimateBatteryLife(params = {}) {
-    const capacityMah = Math.max(200, Number(params.capacityMah) || 1800);
-    const refreshIntervalSec = Math.max(30, Number(params.refreshIntervalSec) || 900);
-    const rssi = Number(params.rssi) || -60;
-    const batteryVoltage = Number(params.batteryVoltage) || 4.04;
+    const capN = Number(params.capacityMah);
+    const refreshN = Number(params.refreshIntervalSec);
+    const rssiN = Number(params.rssi);
+    const voltageN = Number(params.batteryVoltage);
+    const capacityMah = Math.max(200, Number.isFinite(capN) ? capN : 1800);
+    const refreshIntervalSec = Math.max(30, Number.isFinite(refreshN) ? refreshN : 900);
+    const rssi = Number.isFinite(rssiN) ? rssiN : -60;
+    const batteryVoltage = Number.isFinite(voltageN) ? voltageN : 4.04;
 
     // Deep sleep current (~18 uA = 0.018 mA)
     const sleepCurrentMa = 0.018;

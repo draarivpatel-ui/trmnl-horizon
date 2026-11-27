@@ -38,4 +38,10 @@ test('static accessibility and print integrity', () => {
   assert.match(printCss, /max-height:\s*none !important/, 'print keeps scrollable content unclipped');
   assert.match(printCss, /overflow:\s*visible !important/, 'print makes clipped overflow visible');
 
+  const html = read('index.html');
+  assert.match(html, /http-equiv="Content-Security-Policy"/, 'offline workbench declares a CSP');
+  assert.match(html, /default-src 'none'/, 'CSP denies resources by default');
+  assert.match(html, /script-src 'self'/, 'CSP limits scripts to same origin');
+  assert.match(html, /object-src 'none'/, 'CSP blocks plugin objects');
+  assert.match(html, /base-uri 'none'/, 'CSP blocks base-tag URL rewriting');
 });

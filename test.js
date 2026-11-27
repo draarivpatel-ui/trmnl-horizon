@@ -528,8 +528,18 @@ test('voltageToSocPercent clamps extremes at 3.20V (0%) and 4.18V+ (100%)', () =
   assert.equal(TrmnlEngine.voltageToSocPercent(4.18), 100);
   assert.equal(TrmnlEngine.voltageToSocPercent(3.20), 0);
   assert.equal(TrmnlEngine.voltageToSocPercent(3.05), 0);
+  assert.equal(TrmnlEngine.voltageToSocPercent(0), 0);
   const mid = TrmnlEngine.voltageToSocPercent(3.75);
   assert.ok(mid > 40 && mid < 65);
+});
+
+test('estimateBatteryLife treats zero voltage as empty and zero RSSI as strong input', () => {
+  const empty = TrmnlEngine.estimateBatteryLife({ batteryVoltage: 0, capacityMah: 1800, refreshIntervalSec: 300 });
+  assert.equal(empty.socPercent, 0);
+  assert.equal(empty.estimatedDaysRemaining, 0);
+  const strong = TrmnlEngine.estimateBatteryLife({ rssi: 0, refreshIntervalSec: 300 });
+  assert.equal(strong.rssi, 0);
+  assert.equal(strong.activeDurationSec, 4.2);
 });
 
 test('renderCorridorScreen honors custom stationName and headwayAdherencePct overrides', () => {
@@ -780,8 +790,35 @@ test('BYOS Server survives a malformed Host header without crashing', async () =
     assert.equal(ipv6.statusCode, 200);
     const setup = JSON.parse(ipv6.buffer.toString('utf8'));
     assert.ok(setup.image_url.startsWith('http://[::1]:8080/'));
+    for (const hostileHost of ['localhost:99999', '[:::]']) {
+      const hostile = await httpRequest(port, 'GET', '/api/status', { 'Host': hostileHost });
+      assert.equal(hostile.statusCode, 200, `host ${hostileHost} must not crash the server`);
+    }
     const ok = await httpRequest(port, 'GET', '/api/status');
     assert.equal(ok.statusCode, 200);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('BYOS Server ignores hostile forwarded protocols in advertised device URLs', async () => {
+  const { server } = createByosServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+
+  try {
+    const hostile = await httpRequest(port, 'GET', '/api/setup', {
+      'X-Forwarded-Proto': 'javascript',
+      'ID': 'AA:BB:CC:00:11:22'
+    });
+    assert.equal(hostile.statusCode, 200);
+    const payload = JSON.parse(hostile.buffer.toString('utf8'));
+    assert.ok(payload.image_url.startsWith('http://'), payload.image_url);
+    const secure = await httpRequest(port, 'GET', '/api/setup', {
+      'X-Forwarded-Proto': 'https',
+      'ID': 'AA:BB:CC:00:11:22'
+    });
+    assert.ok(JSON.parse(secure.buffer.toString('utf8')).image_url.startsWith('https://'));
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

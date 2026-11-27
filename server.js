@@ -42,18 +42,24 @@ function createByosServer(options = {}) {
     logs: []
   };
 
-  // Host is attacker-controlled: only a syntactically valid hostname or [IPv6]
-  // literal (with optional port) may seed a URL base, or `new URL` throws and
-  // kills the request handler.
+  // Host is attacker-controlled: the shape prefilter keeps userinfo, slashes
+  // and control characters out, then URL parsing proves that ports and IPv6
+  // literals are valid instead of letting `new URL` kill the request handler.
   function safeHostHeader(req) {
     const host = String(req.headers.host || '');
-    return /^(\[[0-9a-fA-F:]+\]|[\w.-]+)(:\d{1,5})?$/.test(host) ? host : 'localhost';
+    if (!/^(\[[0-9a-fA-F:]+\]|[\w.-]+)(:\d{1,5})?$/.test(host)) return 'localhost';
+    try {
+      return new URL(`http://${host}`).host;
+    } catch (_err) {
+      return 'localhost';
+    }
   }
 
   function getBaseUrl(req) {
     if (options.baseUrl) return options.baseUrl.replace(/\/+$/, '');
     const host = safeHostHeader(req) || 'localhost:8080';
-    const proto = req.headers['x-forwarded-proto'] || 'http';
+    const forwarded = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    const proto = forwarded === 'https' ? 'https' : 'http';
     return `${proto}://${host}`;
   }
 
@@ -81,7 +87,14 @@ function createByosServer(options = {}) {
   }
 
   const server = http.createServer((req, res) => {
-    const reqUrl = new URL(req.url || '/', `http://${safeHostHeader(req)}`);
+    let reqUrl;
+    try {
+      reqUrl = new URL(req.url || '/', `http://${safeHostHeader(req)}`);
+    } catch (_err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Bad request target' }));
+      return;
+    }
     const pathname = reqUrl.pathname;
 
     // CORS headers for local hardware testing

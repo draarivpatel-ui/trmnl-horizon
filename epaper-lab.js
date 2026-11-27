@@ -827,7 +827,13 @@
     for (let i = 0; i < token.length; i++) {
       vals.push(B64URL_ALPHABET.indexOf(token[i]));
     }
-    if (vals.length % 4 === 1) return null;
+    const remainder = vals.length % 4;
+    if (remainder === 1) return null;
+    const lastVal = vals[vals.length - 1];
+    if ((remainder === 2 && (lastVal & 0x0f) !== 0) ||
+        (remainder === 3 && (lastVal & 0x03) !== 0)) {
+      return null;
+    }
     const bytes = [];
     for (let i = 0; i < vals.length; i += 4) {
       const a = vals[i];
