@@ -2,13 +2,13 @@
 
 **Self-Hosted TRMNL BYOS Server, 800x480 1-Bit E-Paper Dithering Engine & Native `.liquid` Plugin Suite**
 
-[![Live Workbench](https://img.shields.io/badge/Live_Workbench-aariv.me%2Ftrmnl--horizon-d95d24?style=flat-square)](https://aariv.me/trmnl-horizon/)
+[![Live Workbench](https://img.shields.io/badge/Live_Workbench-aariv.xyz%2Ftrmnl--horizon-d95d24?style=flat-square)](https://aariv.xyz/trmnl-horizon/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2c8a56?style=flat-square)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-384_Passing-141517?style=flat-square)](test.js)
 
 **TRMNL-Horizon** is a complete self-hosted **BYOS (`Bring Your Own Server`)** backend, **800x480 1-bit & 2-bit e-paper dithering pipeline**, and **native `.liquid` plugin workbench** built for the **TRMNL 7.5" (UC8179 / ESP32-C3)** e-paper display ecosystem.
 
-- **Live Hardware Workbench:** [https://aariv.me/trmnl-horizon/](https://aariv.me/trmnl-horizon/)
+- **Live Hardware Workbench:** [https://aariv.xyz/trmnl-horizon/](https://aariv.xyz/trmnl-horizon/)
 - **Repository:** [https://github.com/draarivpatel-ui/trmnl-horizon](https://github.com/draarivpatel-ui/trmnl-horizon)
 
 ---
