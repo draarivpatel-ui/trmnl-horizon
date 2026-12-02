@@ -597,6 +597,7 @@
    * For 800x480: 14 (file header) + 40 (DIB header) + 8 (color table) + 48000 (pixels) = 48,062 bytes.
    */
   function encode1BitBMP(quantizedPixels, width = DISPLAY_WIDTH, height = DISPLAY_HEIGHT) {
+    assertGrayBuffer(quantizedPixels, width, height);
     const rawRowBytes = Math.ceil(width / 8);
     const stride = (rawRowBytes + 3) & ~3; // 4-byte aligned row stride (100 bytes for 800px)
     const pixelDataSize = stride * height;
@@ -690,11 +691,16 @@
   }
 
   function encodeGrayscalePNG(pixels, width = DISPLAY_WIDTH, height = DISPLAY_HEIGHT) {
+    assertGrayBuffer(pixels, width, height);
     const rawScanlines = new Uint8Array((width + 1) * height);
     for (let y = 0; y < height; y++) {
       const dstOffset = y * (width + 1);
       rawScanlines[dstOffset] = 0; // Filter type 0 (None)
-      rawScanlines.set(pixels.subarray(y * width, (y + 1) * width), dstOffset + 1);
+      if (typeof pixels.subarray === 'function') {
+        rawScanlines.set(pixels.subarray(y * width, (y + 1) * width), dstOffset + 1);
+      } else {
+        for (let x = 0; x < width; x++) rawScanlines[dstOffset + 1 + x] = pixels[y * width + x];
+      }
     }
 
     // Wrap rawScanlines into valid zlib stream with stored (BTYPE=00) blocks of up to 65535 bytes

@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const net = require('node:net');
 const TrmnlEngine = require('./trmnl_engine.js');
 const { createByosServer } = require('./server.js');
 
@@ -864,6 +865,35 @@ test('POST /api/log enforces the byte cap with a clean 413', async () => {
   }
 });
 
+test('POST /api/log keeps UTF-8 intact when a multibyte character crosses TCP chunks', async () => {
+  const { server, state } = createByosServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const note = 'wifi diagnostic é🚜 complete';
+  const payload = Buffer.from(JSON.stringify({ log: { logs_array: [{ note }] } }), 'utf8');
+  const split = payload.findIndex((v, i) => v === 0xf0 && i > 0) + 1;
+  assert.ok(split > 1 && split < payload.length);
+
+  try {
+    await new Promise((resolve, reject) => {
+      const socket = net.createConnection({ host: '127.0.0.1', port }, () => {
+        socket.write(`POST /api/log HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nContent-Type: application/json\r\nContent-Length: ${payload.length}\r\nConnection: close\r\n\r\n`);
+        socket.write(payload.subarray(0, split), () => {
+          setTimeout(() => {
+            socket.end(payload.subarray(split));
+          }, 10);
+        });
+      });
+      socket.on('error', reject);
+      socket.resume();
+      socket.on('close', resolve);
+    });
+    assert.equal(state.logs[0].entries[0].note, note);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('/api/bitmap serves PNG for mixed-case .PnG filename', async () => {
   const { server } = createByosServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -899,6 +929,19 @@ test('dither functions throw on undersized, empty, or non-finite input buffers',
   assert.throws(() => TrmnlEngine.ditherFloydSteinberg(nanBuf, 800, 480), RangeError);
   assert.throws(() => TrmnlEngine.ditherBayer(nanBuf, 800, 480), RangeError);
   assert.throws(() => TrmnlEngine.ditherThreshold(new Uint8Array(100).fill(5), 0, 10), RangeError);
+});
+
+test('BMP and PNG encoders fail loud on truncated or non-finite frames', () => {
+  const short = new Uint8Array(800 * 480 - 1).fill(255);
+  assert.throws(() => TrmnlEngine.encode1BitBMP(short, 800, 480), RangeError);
+  assert.throws(() => TrmnlEngine.encodeGrayscalePNG(short, 800, 480), RangeError);
+  const bad = new Float32Array(800 * 480).fill(255);
+  bad[123] = NaN;
+  assert.throws(() => TrmnlEngine.encode1BitBMP(bad, 800, 480), RangeError);
+  assert.throws(() => TrmnlEngine.encodeGrayscalePNG(bad, 800, 480), RangeError);
+  const plainArray = Array(800 * 480).fill(255);
+  assert.equal(TrmnlEngine.encode1BitBMP(plainArray, 800, 480).byteLength, 48062);
+  assert.equal(TrmnlEngine.encodeGrayscalePNG(plainArray, 800, 480)[0], 137);
 });
 
 test('renderScreen repairs mistyped customData instead of crashing', () => {

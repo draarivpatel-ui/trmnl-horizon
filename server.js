@@ -146,7 +146,7 @@ function createByosServer(options = {}) {
     // 3. Official TRMNL Firmware Telemetry Log Endpoint: POST /api/log
     if (req.method === 'POST' && pathname === '/api/log') {
       recordDeviceSeen(req.headers, '/api/log');
-      let bodyText = '';
+      const bodyChunks = [];
       let bodyBytes = 0;
       let tooLarge = false;
       req.on('data', (chunk) => {
@@ -161,10 +161,11 @@ function createByosServer(options = {}) {
           res.end(JSON.stringify({ error: 'Payload too large', limit: 262144 }));
           return;
         }
-        bodyText += chunk;
+        bodyChunks.push(chunk);
       });
       req.on('end', () => {
         if (tooLarge) return;
+        const bodyText = Buffer.concat(bodyChunks, bodyBytes).toString('utf8');
         let parsedBody = {};
         try {
           parsedBody = bodyText ? JSON.parse(bodyText) : {};
