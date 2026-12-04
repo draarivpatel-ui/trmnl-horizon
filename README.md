@@ -10,6 +10,7 @@
 
 - **Live Hardware Workbench:** [https://aariv.xyz/trmnl-horizon/](https://aariv.xyz/trmnl-horizon/)
 - **Repository:** [https://github.com/draarivpatel-ui/trmnl-horizon](https://github.com/draarivpatel-ui/trmnl-horizon)
+- **Devpost Submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) with a judge-ready 60-second hardware workbench walkthrough, verification command, and assistance disclosure.
 
 ---
 
