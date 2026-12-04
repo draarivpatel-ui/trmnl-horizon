@@ -9,19 +9,17 @@ TRMNL-Horizon is a self-hosted BYOS server and hardware-focused browser studio f
 - Live demo: [https://aariv.xyz/trmnl-horizon/](https://aariv.xyz/trmnl-horizon/)
 - Repository: [https://github.com/draarivpatel-ui/trmnl-horizon](https://github.com/draarivpatel-ui/trmnl-horizon)
 
-## 60-second judge demo script
+## 30-second judge demo script
 
-**0 to 10 seconds:** Open the live workbench. Point to the physical TRMNL bezel preview, the top metrics for **800 x 480**, **48,062 Bytes**, ink coverage, and estimated battery life. The active screen is **01 // Corridor Dispatch**.
+**0 to 8 seconds:** Open the live workbench and read the above-fold problem statement: self-hosted TRMNL builders lose battery life and legibility when web layouts are shipped blind to 1-bit e-paper. Press **Run 30s Judge Demo** once.
 
-**10 to 20 seconds:** Click through **02 // Orbital Ephemeris**, **03 // Lab Bench Telemetry**, and **04 // Rhythm Almanac**. Each preset is a real 800x480 framebuffer render, not a static screenshot. Return to a preset and press **LUT Flash Refresh** to simulate the UC8179 full waveform inversion flash.
+**8 to 15 seconds:** Read the live proof card. It is populated by the real engine with the visible orbital frame's ink coverage, exact BMP byte count, CRC32, Floyd-Steinberg fidelity metrics, modeled battery life, and a real `/api/display` response. Point out that the 900 s showcase poll is compared with a computed 300 s baseline rather than using canned output.
 
-**20 to 30 seconds:** In **1-Bit E-Paper Dithering Pipeline**, switch between **Atkinson**, **Floyd-Steinberg**, **Bayer 4x4**, **Bayer 8x8**, **2-Bit Grayscale**, and **1-Bit Threshold**. Watch the white-pixel, black-pixel, render-time, and ink-coverage readouts update.
+**15 to 21 seconds:** Scroll to the physical bezel. The same click has switched the live canvas to **02 // Orbital Ephemeris**, selected **Floyd-Steinberg**, and synchronized the refresh interval, LiPo voltage, RSSI, and battery capacity controls. Press **LUT Flash Refresh** to show UC8179 full-waveform inversion.
 
-**30 to 40 seconds:** Change **Refresh Interval**, **LiPo Cell Voltage**, **Wi-Fi Signal Strength**, and **Battery Pack Capacity** in the ESP32-C3 power panel. Point out wakes per day, wake burst, daily draw, and remaining life. Then press **Simulate Wake & Poll /api/display** and inspect the BYOS firmware protocol panel for `GET /api/display`, `GET /api/setup`, or `POST /api/log`.
+**21 to 26 seconds:** In the ESP32-C3 power panel, point to wakes per day, wake burst, daily draw, and remaining life. Then inspect the BYOS firmware protocol panel for the exact `GET /api/display` JSON the device expects.
 
-**40 to 50 seconds:** Scroll to the **16-Combo Screen x Dither Comparator Matrix**. It runs the real engine across four screens and four kernels, showing ink percentage, horizontal runs, RLE bytes, entropy, PSNR, SSIM, and exact BMP size verification. Use the RSSI and pack chips on the **Battery Autonomy Curve**, then inspect the **Ink Density vs Fidelity Tradeoff** scatter.
-
-**50 to 60 seconds:** Press **Run In-Page Checks** in **Deterministic Self-Tests**, then use **Verify Digest**, **Tamper Demo**, and the JSON/CSV/Markdown export buttons in **Audited Hardware Proof Brief**. Finish with **Copy .liquid Markup** or **Download .liquid File** after choosing `full`, `half_horizontal`, `half_vertical`, or `quadrant` in the native Liquid exporter.
+**26 to 30 seconds:** Scroll to the **16-Combo Screen x Dither Comparator Matrix** and **Audited Hardware Proof Brief**. Mention that the matrix, digest verification, tamper demo, exports, and 393-test repository suite all exercise the same engine used by the 1-click demo.
 
 ## Inspiration
 

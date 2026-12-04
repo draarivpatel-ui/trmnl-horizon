@@ -44,6 +44,42 @@
     </div>
   </header>
 
+  <section class="judge-proof-strip" aria-labelledby="judgeProblemTitle">
+    <div class="judge-problem">
+      <span class="judge-kicker">Hardware risk made visible</span>
+      <h2 id="judgeProblemTitle">Why this workbench exists</h2>
+      <p class="problem-statement">Self-hosted TRMNL builders lose battery life and legibility when web layouts are shipped blind to 1-bit e-paper, and TRMNL-Horizon computes the real dithered frame, BMP payload, ink coverage, firmware response, and battery impact before deployment.</p>
+      <div class="judge-action-row">
+        <button type="button" id="btnJudgeDemo" class="btn btn-primary judge-demo-button" aria-describedby="judgeDemoNote">Run 30s Judge Demo</button>
+        <p id="judgeDemoNote">Applies an orbital high-pass showcase at a 900 s refresh interval, renders it on the real engine, and syncs every workbench control.</p>
+      </div>
+    </div>
+    <aside class="judge-proof-card" id="judgeProof" aria-label="Live judge demo proof" aria-live="polite" aria-atomic="true">
+      <span class="proof-kicker">Live engine proof</span>
+      <p class="proof-verdict" id="proofVerdict">Press Run 30s Judge Demo to compute the real hardware verdict.</p>
+      <dl class="proof-metrics" aria-label="Judge demo computed metrics">
+        <div>
+          <dt>Ink coverage</dt>
+          <dd id="proofInk">-</dd>
+        </div>
+        <div>
+          <dt>BMP payload</dt>
+          <dd id="proofBmp">-</dd>
+        </div>
+        <div>
+          <dt>Battery</dt>
+          <dd id="proofBattery">-</dd>
+        </div>
+        <div>
+          <dt>BYOS poll</dt>
+          <dd id="proofByos">-</dd>
+        </div>
+      </dl>
+      <p class="proof-detail" id="proofDetail">The button uses the same framebuffer, dithering, BMP encoder, battery model, and BYOS protocol handler as the workbench.</p>
+      <p class="proof-evidence" id="proofEvidence">No demo run yet.</p>
+    </aside>
+  </section>
+
   <main class="workbench-grid">
     <!-- Left Column: Physical TRMNL 7.5" E-Paper Hardware Bezel & Screen Selector -->
     <section class="bezel-column">

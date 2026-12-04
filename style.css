@@ -94,6 +94,136 @@ body {
   color: var(--epaper-cream);
 }
 
+/* Above-fold problem framing and judge proof */
+.judge-proof-strip {
+  max-width: 1520px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(350px, 0.92fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.judge-problem,
+.judge-proof-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-hard);
+  box-shadow: 3px 3px 0 var(--border-hard);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.judge-problem {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+}
+
+.judge-kicker,
+.proof-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.judge-problem h2 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.problem-statement {
+  max-width: 82ch;
+  font-size: 0.94rem;
+  line-height: 1.46;
+  font-weight: 600;
+}
+
+.judge-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.judge-demo-button {
+  min-height: 42px;
+}
+
+#judgeDemoNote {
+  max-width: 45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.judge-proof-card {
+  border-color: var(--ink-black);
+  background: #eee9db;
+}
+
+.judge-proof-card[data-state="complete"] {
+  border-color: var(--accent-green);
+}
+
+.judge-proof-card[data-state="error"] {
+  border-color: var(--accent-amber);
+}
+
+.proof-verdict {
+  margin-top: 5px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.proof-metrics {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.proof-metrics div {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hard);
+  padding: 6px 7px;
+  min-width: 0;
+}
+
+.proof-metrics dt {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--ink-muted);
+}
+
+.proof-metrics dd {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.proof-detail,
+.proof-evidence {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.proof-evidence {
+  font-family: var(--font-mono);
+  color: var(--accent-green);
+}
+
 /* Main Workbench Layout */
 .workbench-grid {
   max-width: 1520px;
@@ -767,7 +897,8 @@ input[type="range"] {
 }
 
 @media (max-width: 1120px) {
-  .workbench-grid {
+  .workbench-grid,
+  .judge-proof-strip {
     grid-template-columns: minmax(0, 1fr);
   }
   .dual-subpanels {
@@ -775,6 +906,12 @@ input[type="range"] {
   }
   .lab-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .proof-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
